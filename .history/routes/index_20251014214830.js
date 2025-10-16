@@ -1,0 +1,26 @@
+var express = require('express');
+var router = express.Router();
+const {exec} = require('../db/mysql')
+const { SuccessModel, ErrorModel } = require('../model/resModel')
+
+/* GET home page. */
+router.get('/administrative',(req,res,next) => {
+  // lel 0 :省 1:市 2:县
+  // paren_gd : lel为0 时这个值可以为空 省或市gd
+  const {lel, paren_gd} = req.query
+  let sql = null;
+  if(!lel){
+    new ErrorModel("lel参数不能为空")
+  }
+  if(lel === 0){
+    sql = `select * from provinces`
+  }
+  const result = exec(sql)
+  return result.then(listData=>{
+      res.json(
+          new SuccessModel(listData)
+      )
+  })
+})
+
+module.exports = router;
